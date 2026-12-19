@@ -411,12 +411,18 @@ func makeUpdaterBat(newExe, runningExe, targetExe, dir string) string {
 	b.WriteString("set /a tries=0\r\n:loop\r\n")
 	b.WriteString(`tasklist /FI "IMAGENAME eq ` + runName + `" 2>nul | find /I "` + runName + `" >nul` + "\r\n")
 	b.WriteString("if %errorlevel%==0 (\r\n  set /a tries+=1\r\n  if %tries% GEQ 120 goto force\r\n")
-	b.WriteString("  timeout /t 1 /nobreak >nul\r\n  goto loop\r\n)\r\n")
+	// ★ 不能用 timeout：隐藏窗口/标准输入为 NUL 时 timeout 会立即报错返回，
+	//   循环瞬间跑完 120 次，旧进程还没退出就 move → 失败且新 exe 残留。
+	//   ping 作为延时在无控制台环境也可靠（两次 ping 约 1 秒）。
+	b.WriteString("  ping -n 2 127.0.0.1 >nul\r\n  goto loop\r\n)\r\n")
 	b.WriteString(":force\r\n")
 	b.WriteString("if /I not " + q(runningExe) + "==" + q(targetExe) + " del " + q(runningExe) + " >nul 2>&1\r\n")
+	b.WriteString("set /a mtries=0\r\n:moveloop\r\n")
 	b.WriteString("move /y " + q(newExe) + " " + q(targetExe) + " >nul 2>&1\r\n")
 	b.WriteString("if %errorlevel%==0 goto restart\r\n")
-	b.WriteString("echo FAILED_TO_REPLACE > " + q(resFile) + "\r\nexit /b 1\r\n")
+	b.WriteString("set /a mtries+=1\r\nif %mtries% GEQ 20 goto failed\r\n")
+	b.WriteString("ping -n 2 127.0.0.1 >nul\r\ngoto moveloop\r\n")
+	b.WriteString(":failed\r\necho FAILED_TO_REPLACE > " + q(resFile) + "\r\nexit /b 1\r\n")
 	b.WriteString(":restart\r\necho OK > " + q(resFile) + "\r\n")
 	b.WriteString("start \"\" " + q(targetExe) + "\r\nexit /b 0\r\n")
 	return b.String()

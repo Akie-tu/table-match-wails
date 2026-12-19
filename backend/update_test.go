@@ -39,7 +39,16 @@ func TestUpdateLogic(t *testing.T) {
 		}
 	}
 	fmt.Printf("非ASCII字符数 = %d (必须 0)\n", bad)
-	for _, k := range []string{"tasklist", "move /y", `start ""`, "timeout /t 1", "goto loop"} {
-		fmt.Printf("含 %-14s: %v\n", k, strings.Contains(bat, k))
+	if bad > 0 {
+		t.Fatalf("updater.bat contains %d non-ASCII chars", bad)
+	}
+	for _, k := range []string{"tasklist", "move /y", `start ""`, "ping -n 2 127.0.0.1", "goto loop", ":moveloop", ":failed"} {
+		if !strings.Contains(bat, k) {
+			t.Errorf("updater.bat missing %q", k)
+		}
+		fmt.Printf("含 %-22s: %v\n", k, strings.Contains(bat, k))
+	}
+	if strings.Contains(bat, "timeout /t") {
+		t.Errorf("updater.bat must not use timeout (fails with hidden/NUL stdin)")
 	}
 }
