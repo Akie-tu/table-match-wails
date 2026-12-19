@@ -4,313 +4,548 @@
     <meta charset="UTF-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>电商工具 Go 版</title>
-    <link rel="stylesheet" href="./src/style.css"/>
 </head>
 <body>
+<svg hidden aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11m3-5 2 2 4-4"/></symbol>
+    <symbol id="i-invoice" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3zM9 8h6m-6 4h6m-6 4h3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-4 3 3 5-6 5 5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><path d="M5 4v16m7-16v16m7-16v16M3 9h4m3 6h4m3-7h4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11H3z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+    <symbol id="i-attach" viewBox="0 0 24 24"><path d="m8 13 6-6a3 3 0 0 1 4 4l-7 7a5 5 0 0 1-7-7l8-8m-2 12 6-6"/></symbol>
+</svg>
+
 <div id="app">
-    <header>
-        <h1>🧰 电商工具 <span class="sub">Go 正式版</span></h1>
-        <span class="by">BY 大萝北拔萝卜</span>
+    <header class="brand">
+        <span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span>
+        <div>
+            <h1>电商工具</h1>
+            <p class="muted small">表格核对 · 发票处理 · 图片转换</p>
+        </div>
+        <span class="desktop tag">Windows 桌面版</span>
     </header>
 
-    <main>
-        <!-- Tab导航 -->
-        <nav class="tabs">
-            <button class="tab active" data-tab="match">① 表格核对</button>
-            <button class="tab" data-tab="invoice">② 发票处理</button>
-            <button class="tab" data-tab="img">③ 图片转JPG</button>
-            <button class="tab" data-tab="email">④ 邮箱发送</button>
-            <button class="tab" data-tab="theme">⑤ 外观设置</button>
-            <button class="tab" data-tab="about">⑥ 关于</button>
-        </nav>
+    <nav class="tabs" role="tablist" aria-label="功能模块">
+        <button class="tab active" id="nav-match" type="button" role="tab" aria-controls="tab-match" aria-selected="true" tabindex="0" data-tab="match"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>表格核对</button>
+        <button class="tab" id="nav-invoice" type="button" role="tab" aria-controls="tab-invoice" aria-selected="false" tabindex="-1" data-tab="invoice"><svg class="icon" aria-hidden="true"><use href="#i-invoice"></use></svg>发票处理</button>
+        <button class="tab" id="nav-img" type="button" role="tab" aria-controls="tab-img" aria-selected="false" tabindex="-1" data-tab="img"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>图片转 JPG</button>
+        <button class="tab" id="nav-email" type="button" role="tab" aria-controls="tab-email" aria-selected="false" tabindex="-1" data-tab="email"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>邮箱发送</button>
+        <button class="tab" id="nav-theme" type="button" role="tab" aria-controls="tab-theme" aria-selected="false" tabindex="-1" data-tab="theme"><svg class="icon" aria-hidden="true"><use href="#i-theme"></use></svg>外观设置</button>
+        <button class="tab" id="nav-about" type="button" role="tab" aria-controls="tab-about" aria-selected="false" tabindex="-1" data-tab="about"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>关于与更新</button>
+    </nav>
 
+    <main id="appMain">
         <!-- 表格核对 -->
-        <section id="tab-match" class="panel active">
-            <div class="card">
-                <h3>1. 选择文件</h3>
-                <div class="row">
-                    <label>源表(被填的)</label>
-                    <input id="srcPath" placeholder="点击选择…" readonly onclick="pickFile('src')"/>
-                    <button onclick="pickFile('src')">浏览</button>
+        <section id="tab-match" class="panel active" role="tabpanel" aria-labelledby="nav-match">
+            <header class="pagehead">
+                <div>
+                    <h2>表格核对</h2>
+                    <p class="muted">仅处理首个工作表：在前 6 行查找表头，按键列精确匹配并把目标表数据回填到源表副本。</p>
                 </div>
-                <div class="row">
-                    <label>目标表(数据源)</label>
-                    <input id="tgtPath" placeholder="点击选择…" readonly onclick="pickFile('tgt')"/>
-                    <button onclick="pickFile('tgt')">浏览</button>
+                <span class="tag">首个工作表</span>
+            </header>
+            <div class="workspace match-layout">
+                <section class="sheet match-files">
+                    <div class="sectionbar">
+                        <h3>文件与匹配键</h3>
+                        <span class="small muted">建议使用 .xlsx · CSV 暂不支持核对</span>
+                    </div>
+                    <div class="inset file-pair">
+                        <div class="stack">
+                            <div class="field">
+                                <label for="srcPath">源表 · 接收回填</label>
+                                <div class="row">
+                                    <input class="grow clip" id="srcPath" placeholder="点击选择源表文件…" readonly onclick="pickFile('src')" title=""/>
+                                    <button type="button" onclick="pickFile('src')" aria-label="选择源表"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>浏览</button>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="srcKey">源键列名</label>
+                                <input id="srcKey" value="售后工单号" placeholder="填写源表表头列名"/>
+                            </div>
+                        </div>
+                        <div class="stack">
+                            <div class="field">
+                                <label for="tgtPath">目标表 · 提供数据</label>
+                                <div class="row">
+                                    <input class="grow clip" id="tgtPath" placeholder="点击选择目标表文件…" readonly onclick="pickFile('tgt')" title=""/>
+                                    <button type="button" onclick="pickFile('tgt')" aria-label="选择目标表"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>浏览</button>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="tgtKey">目标键列名</label>
+                                <input id="tgtKey" value="售后工单号" placeholder="填写目标表表头列名"/>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="sheet">
+                    <div class="sectionbar">
+                        <h3>回填映射</h3>
+                        <span class="small muted">至少填写一组完整映射</span>
+                    </div>
+                    <div class="inset stack">
+                        <div class="mapping small muted" aria-hidden="true">
+                            <span>源列 · 写入</span><span></span><span>目标列 · 取值</span><span></span>
+                        </div>
+                        <div id="mapRows"></div>
+                        <div><button id="btnMapAdd" type="button" onclick="addMapRow()"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>添加映射</button></div>
+                    </div>
+                </section>
+
+                <section class="sheet">
+                    <div class="sectionbar">
+                        <h3>回填与标记设置</h3>
+                    </div>
+                    <div class="inset stack">
+                        <div class="pair">
+                            <div class="field"><label for="skuCol">多规格判断列</label><input id="skuCol" value="备注" placeholder="用于判断多规格"/></div>
+                            <div class="field"><label for="rmkCol">备注列</label><input id="rmkCol" value="备注" placeholder="写入多规格标记"/></div>
+                        </div>
+                        <label class="check"><input id="skipExisting" type="checkbox" checked/>已有数据不覆盖</label>
+                        <p class="small muted option-note">目标键可按逗号、中文逗号或空格分隔多个键。此开关仅保护源表回填映射列，多规格仍会直接写入源表备注列；SKU 与备注列均设置且同键至少两个不同非空 SKU 时标记“多规格”。回填取首个命中行。</p>
+                    </div>
+                </section>
+            </div>
+            <div class="dock">
+                <div id="result" class="result"></div>
+                <div class="dock-actions">
+                    <button id="btnMatch" class="primary" type="button" onclick="runMatch()">开始核对</button>
                 </div>
             </div>
-
-            <div class="card">
-                <h3>2. 检索键列(表头名)</h3>
-                <div class="row">
-                    <label>源表键列</label><input id="srcKey" value="售后工单号"/>
-                    <label>目标表键列</label><input id="tgtKey" value="售后工单号"/>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>3. 回填映射 (源列 → 目标列)</h3>
-                <div id="mapRows"></div>
-                <button class="small" onclick="addMapRow()">+ 添加映射</button>
-            </div>
-
-            <div class="card">
-                <h3>4. 多规格标记(可空)</h3>
-                <div class="row">
-                    <label>多规格判断列</label><input id="skuCol" value="备注"/>
-                    <label>备注列</label><input id="rmkCol" value="备注"/>
-                </div>
-                <div class="row">
-                    <label><input type="checkbox" id="skipExisting" checked/> 已有数据不覆盖</label>
-                </div>
-            </div>
-
-            <div class="actions">
-                <button class="primary" onclick="runMatch()">▶ 开始核对</button>
-            </div>
-
-            <div id="result" class="result hidden"></div>
         </section>
 
         <!-- 发票处理 -->
-        <section id="tab-invoice" class="panel">
-            <div class="card">
-                <h3>1. 固定内容 (从本地配置读取, 可修改后保存; 每个字段支持多选项)</h3>
-                <div class="fixed-grid">
-                    <div class="fg"><label>发票类型</label>
-                        <select id="invType"></select></div>
-                    <div class="fg"><label>含税</label>
-                        <select id="invTaxInc"></select></div>
-                    <div class="fg"><label>项目名称</label>
-                        <select id="invItem"></select></div>
-                    <div class="fg"><label>税收编码</label>
-                        <select id="invCode"></select></div>
-                    <div class="fg"><label>单位</label>
-                        <select id="invUnit"></select></div>
-                    <div class="fg"><label>税率</label>
-                        <select id="invRate"></select></div>
+        <section id="tab-invoice" class="panel" role="tabpanel" aria-labelledby="nav-invoice" hidden>
+            <header class="pagehead">
+                <div>
+                    <h2>发票处理</h2>
+                    <p class="muted">批量录入发票明细，按本地模板生成开票导入文档。</p>
                 </div>
-                <div class="row" style="margin-top:10px">
-                    <label>开票模板</label>
-                    <input id="invTpl" placeholder="选择官方开票模板(不选则用内置)"/>
-                    <button onclick="pickTemplate()">浏览</button>
-                    <button class="small" onclick="invSaveFixed()">💾 保存固定内容</button>
-                </div>
-                <div class="row" style="margin-top:6px">
-                    <label>选项编辑(每行一个, 格式: 字段=值1,值2)</label>
-                    <input id="invOpts" placeholder="税率=0.01,0.03 单位=个,套 税收编码=1090130020000000000,1090130020000000001 项目名称=滤芯,滤网"/>
-                    <button class="small" onclick="invApplyOpts()">应用</button>
-                </div>
-            </div>
+                <span id="invoiceCount" class="tag numeral">0 行明细</span>
+            </header>
+            <div class="workspace invoice-workspace">
+                <section class="sheet">
+                    <div class="sectionbar">
+                        <h3>固定内容</h3>
+                        <div class="row">
+                            <button type="button" onclick="invSaveFixed()">保存固定内容</button>
+                        </div>
+                    </div>
+                    <div class="inset stack">
+                        <div class="fixed">
+                            <div class="field"><label for="invType">发票类型</label><select id="invType"></select></div>
+                            <div class="field"><label for="invTaxInc">含税</label><select id="invTaxInc"></select></div>
+                            <div class="field"><label for="invItem">项目名称</label><select id="invItem"></select></div>
+                            <div class="field"><label for="invCode">税收编码 · 全表统一</label><select id="invCode"></select></div>
+                            <div class="field"><label for="invUnit">单位</label><select id="invUnit"></select></div>
+                            <div class="field"><label for="invRate">税率</label><select id="invRate"></select></div>
+                        </div>
+                        <div class="row">
+                            <label for="invTpl" class="label">开票模板</label>
+                            <input id="invTpl" class="grow clip" placeholder="请选择含必需工作表的本地模板" title=""/>
+                            <span id="templateState" class="tag accent">未选择</span>
+                            <button type="button" onclick="pickTemplate()" aria-label="选择开票模板"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>浏览</button>
+                        </div>
+                        <p class="small muted">模板须包含「1-发票基本信息」与「2-发票明细信息」两个工作表，其余工作表与样式会保留。</p>
+                        <details class="options-editor">
+                            <summary>编辑下拉选项</summary>
+                            <div class="options-body stack">
+                                <p class="small muted">格式为「字段=值1,值2」。字段支持中文名或内部键（发票类型/invoice_type、含税/tax_included、项目名称/item_name、税收编码/tax_code、单位/unit、税率/tax_rate），多个字段之间用空格或换行分隔。应用后仅更新内存选项，保存固定内容后才写入本地配置。</p>
+                                <textarea id="invOpts" rows="3" placeholder="示例：单位=个,套 税率=0.01,0.03"></textarea>
+                                <div><button type="button" onclick="invApplyOpts()">应用选项</button></div>
+                            </div>
+                        </details>
+                    </div>
+                </section>
 
-            <div class="card">
-                <h3>2. 发票录入 (每行一张发票, 双击单元格编辑; 复制Excel多行直接Ctrl+V粘贴)</h3>
-                <div class="table-wrap">
-                    <table id="invTable">
-                        <thead>
-                            <tr>
-                                <th>#</th><th>发票类型</th><th>含税</th><th>项目名称</th><th>自然人</th><th>购买方名称</th>
-                                <th>税号</th><th>单位</th><th>数量</th><th>金额</th><th>税率</th><th>备注</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="row btn-row">
-                    <button class="small" onclick="invAddRow()">＋ 新增一行</button>
-                    <button class="small" onclick="invDelSel()">删除选中</button>
-                    <button class="small" onclick="invImportDetail()">📥 导入明细</button>
-                    <button class="small" onclick="invClear()">清空</button>
-                    <span class="sep">|</span>
-                    <label class="cl">清空列:</label>
-                    <select id="invClearCol">
-                        <option>发票类型</option><option>含税</option><option>名称</option>
-                        <option>税号</option><option>自然人</option><option>数量</option>
-                        <option>金额</option><option>备注</option>
-                    </select>
-                    <button class="small" onclick="invClearCol()">删除该列</button>
+                <section class="sheet invoice-details">
+                    <div class="sectionbar">
+                        <div class="row">
+                            <h3>发票明细</h3>
+                            <span class="small muted">点击可聚焦表格边框后 Ctrl+V；横向滚动查看更多列</span>
+                        </div>
+                        <details class="help-details paste-help">
+                            <summary>批量粘贴说明</summary>
+                            <div class="help-body">
+                                <p>发票页激活且焦点不在输入框、文本域或下拉框时，按 Ctrl+V 粘贴；可点击表格边框获得焦点。焦点在输入控件时按单格粘贴。</p>
+                                <p>始终从第 1 行开始，非空格覆盖、空格跳过，行数不足时自动扩展；制表符分列、换行分行，超出字段的列忽略。</p>
+                                <p>两列均为数字：首列含小数且第二列不含小数时从「金额」开始（下一列实际写入备注），否则从「数量」开始。单列数字：有小数写入金额；全整数且最长超过 4 位写入备注；其余写入数量。单列文本或其他多列从「购买方名称」开始。</p>
+                                <p>自然人列仅明确填写“是”时记为是；税号仅保留数字和英文字母。粘贴规则按固定顺序推断，不提供映射选择。</p>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="invoice-tools row" aria-label="明细操作">
+                        <button id="btnInvoiceAdd" type="button" onclick="invAddRow()"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>新增一行</button>
+                        <button id="btnInvoiceDelSel" type="button" class="danger" onclick="invDelSel()" disabled>删除选中</button>
+                        <button type="button" onclick="invImportDetail()">导入明细</button>
+                        <span class="small muted">成功后替换当前全部行</span>
+                        <button type="button" class="danger" onclick="invClear()">清空全部</button>
+                        <span class="divider" aria-hidden="true"></span>
+                        <label class="label" for="invClearCol">清空列</label>
+                        <select id="invClearCol">
+                            <option>发票类型</option><option>含税</option><option>名称</option>
+                            <option>税号</option><option>自然人</option><option>数量</option>
+                            <option>金额</option><option>备注</option>
+                        </select>
+                        <button type="button" class="danger" onclick="invClearCol()">删除该列</button>
+                    </div>
+                    <div class="table-wrap" tabindex="0" role="region" aria-label="发票明细表，可横向和纵向滚动">
+                        <table id="invTable" class="invoice-table">
+                            <colgroup>
+                                <col style="width:48px"/><col style="width:120px"/><col style="width:48px"/><col style="width:96px"/>
+                                <col style="width:56px"/><col style="width:168px"/><col style="width:144px"/><col style="width:56px"/>
+                                <col style="width:64px"/><col style="width:88px"/><col style="width:64px"/><col style="width:176px"/>
+                                <col style="width:48px"/>
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th class="seq" scope="col">序号</th>
+                                    <th scope="col">发票类型</th>
+                                    <th scope="col">含税</th>
+                                    <th scope="col">项目名称</th>
+                                    <th scope="col">自然人</th>
+                                    <th class="buyer" scope="col">购买方名称</th>
+                                    <th scope="col">税号</th>
+                                    <th scope="col">单位</th>
+                                    <th class="num" scope="col">数量</th>
+                                    <th class="num amount" scope="col">金额</th>
+                                    <th scope="col">税率</th>
+                                    <th scope="col">备注</th>
+                                    <th class="delete" scope="col">删除</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div class="dock">
+                <div id="invResult" class="result"></div>
+                <div class="dock-actions">
+                    <label class="check"><input id="invMerge" type="checkbox"/>合并开票</label>
+                    <details class="dock-details merge-rules">
+                        <summary>合并规则</summary>
+                        <div class="dock-details-body">
+                            <p>勾选后由后端在生成前合并，未勾选按原行逐张生成。</p>
+                            <ul>
+                                <li>合并键：税号、购买方、发票类型、含税、自然人、项目名称、单位、税率。</li>
+                                <li>备注不参与合并判定，税收编码也不参与；合并后数量相加、金额相加。</li>
+                                <li>备注按全角分号拼接并去重，超过 180 字时收敛为“首单 等N单”。</li>
+                                <li>合并说明作为生成结果提醒展示，不阻止生成。</li>
+                            </ul>
+                        </div>
+                    </details>
+                    <button id="btnInvoiceGenerate" class="primary" type="button" onclick="invGenerate()">生成发票文档</button>
                 </div>
             </div>
-
-            <div class="actions">
-                <label style="margin-right:12px;cursor:pointer;"><input type="checkbox" id="invMerge"/> 合并开票(同税号+同抬头+同项目/单位/税率 ⇒ 数量金额合并, 只开一张; 订单号不影响合并, 会拼进备注)</label>
-                <button class="primary" onclick="invGenerate()">▶ 生成发票文档</button>
-            </div>
-            <div id="invResult" class="result hidden"></div>
         </section>
 
         <!-- 图片转JPG -->
-        <section id="tab-img" class="panel">
-            <div class="card">
-                <h3>1. 选择文件夹</h3>
-                <div class="row">
-                    <label>源文件夹</label>
-                    <input id="imgSrc" placeholder="点击选择…" readonly/>
-                    <button onclick="pickImgDir('src')">浏览</button>
+        <section id="tab-img" class="panel" role="tabpanel" aria-labelledby="nav-img" hidden>
+            <header class="pagehead">
+                <div>
+                    <h2>图片转 JPG</h2>
+                    <p class="muted">批量转换目录内的图片，保留相对目录结构。</p>
                 </div>
-                <div class="row">
-                    <label>输出文件夹</label>
-                    <input id="imgOut" placeholder="默认: 源文件夹_jpg" readonly/>
-                    <button onclick="pickImgDir('out')">浏览</button>
+                <span class="tag">本地文件处理</span>
+            </header>
+            <div class="workspace">
+                <div class="split" role="group" aria-label="图片转换设置">
+                    <div class="stack">
+                        <section class="sheet">
+                            <div class="sectionbar"><h3>转换目录</h3></div>
+                            <div class="inset stack">
+                                <div class="field">
+                                    <label for="imgSrc">源文件夹</label>
+                                    <div class="row">
+                                        <input class="grow clip" id="imgSrc" placeholder="点击选择源文件夹…" readonly title=""/>
+                                        <button type="button" onclick="pickImgDir('src')" aria-label="选择源文件夹"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>浏览</button>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="imgOut">输出文件夹</label>
+                                    <div class="row">
+                                        <input class="grow clip" id="imgOut" placeholder="默认：源文件夹_jpg" readonly title=""/>
+                                        <button type="button" onclick="pickImgDir('out')" aria-label="选择输出文件夹"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>浏览</button>
+                                    </div>
+                                </div>
+                                <p class="small muted">未指定输出目录时使用「源文件夹_jpg」。请选择与源文件夹不同的位置，避免覆盖原文件。</p>
+                            </div>
+                        </section>
+                        <section class="sheet">
+                            <div class="sectionbar"><h3>转换设置</h3></div>
+                            <div class="inset stack">
+                                <div class="row">
+                                    <label class="label" for="imgQ">JPG 质量</label>
+                                    <input id="imgQ" class="quality numeral" type="number" min="1" max="100" step="1" value="92" style="width:80px"/>
+                                    <span class="small muted">1–100，默认 92</span>
+                                </div>
+                                <div class="disabled-note row">
+                                    <label class="check"><input id="imgOverwrite" type="checkbox" checked disabled data-permanent-disabled/>覆盖已有 JPG</label>
+                                    <span class="tag warning">当前版本未接线，同名文件仍按后端规则处理</span>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <section class="sheet">
+                        <div class="sectionbar"><h3>输出说明</h3></div>
+                        <dl class="inset definition">
+                            <div>
+                                <dt>图片</dt>
+                                <dd class="muted">候选扩展名为 .webp/.png/.jpg/.jpeg/.bmp/.gif/.tiff/.jfif（不含 .tif）；透明区域合成白底。是否可解码以实际结果为准，失败按真实统计显示。</dd>
+                            </div>
+                            <div>
+                                <dt>其他文件</dt>
+                                <dd class="muted">非图片文件复制到输出目录对应相对位置，保留目录树结构。</dd>
+                            </div>
+                            <div>
+                                <dt>同名文件</dt>
+                                <dd class="muted">按当前转换程序处理；「覆盖已有 JPG」开关当前未接线，不会传入后端。</dd>
+                            </div>
+                        </dl>
+                    </section>
                 </div>
             </div>
-
-            <div class="card">
-                <h3>2. 转换设置</h3>
-                <div class="row">
-                    <label>JPG质量</label>
-                    <input id="imgQ" type="number" value="92" min="1" max="100" style="max-width:80px"/>
-                    <span class="muted">(1-100, 默认92)</span>
-                </div>
-                <div class="row">
-                    <label><input type="checkbox" id="imgOverwrite" checked/> 覆盖已有JPG</label>
+            <div class="dock">
+                <div id="imgResult" class="result"></div>
+                <div class="dock-actions">
+                    <button id="btnImage" class="primary" type="button" onclick="runImgConvert()">开始转换</button>
                 </div>
             </div>
-
-            <div class="actions">
-                <button class="primary" onclick="runImgConvert()">▶ 开始转换</button>
-            </div>
-            <div id="imgResult" class="result hidden"></div>
         </section>
 
         <!-- 邮箱发送 -->
-        <section id="tab-email" class="panel">
-            <div class="card">
-                <h3>1. 邮箱设置</h3>
-                <div class="row">
-                    <label>服务商</label>
-                    <select id="mailProvider" onchange="mailPreset()">
-                        <option value="qq">QQ邮箱</option>
-                        <option value="163">163邮箱</option>
-                    </select>
-                    <span id="mailCfgState" class="muted">未配置</span>
+        <section id="tab-email" class="panel" role="tabpanel" aria-labelledby="nav-email" hidden>
+            <header class="pagehead">
+                <div>
+                    <h2>邮箱发送</h2>
+                    <p class="muted">使用已配置的发件邮箱通过 SMTP 发送邮件与附件。</p>
                 </div>
-                <div class="row">
-                    <label>发件邮箱</label>
-                    <input id="mailEmail" placeholder="xxx@qq.com"/>
-                </div>
-                <div class="row">
-                    <label>授权码</label>
-                    <input id="mailCode" type="password" placeholder="SMTP授权码"/>
-                </div>
-                <div class="row">
-                    <label>发件名(英文)</label>
-                    <input id="mailName" value="chibarin"/>
-                </div>
-                <div class="row">
-                    <button class="small" onclick="mailSave()">💾 保存配置</button>
-                    <button class="small" onclick="mailClearCfg()">清除配置</button>
-                </div>
-            </div>
+                <span class="tag">QQ 邮箱 / 163 邮箱</span>
+            </header>
+            <div class="workspace">
+                <div class="split mail-layout" role="group" aria-label="邮箱配置与邮件内容">
+                    <section class="sheet">
+                        <div class="sectionbar">
+                            <h3>发件配置</h3>
+                            <span id="mailCfgState" class="tag">未配置</span>
+                        </div>
+                        <div class="inset stack">
+                            <div class="field">
+                                <label for="mailProvider">服务商</label>
+                                <select id="mailProvider" onchange="mailPreset()">
+                                    <option value="qq">QQ 邮箱</option>
+                                    <option value="163">163 邮箱</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="mailEmail">发件邮箱</label>
+                                <input id="mailEmail" inputmode="email" placeholder="demo@example.com" autocomplete="off"/>
+                            </div>
+                            <div class="field">
+                                <label for="mailCode">授权码</label>
+                                <input id="mailCode" type="password" placeholder="输入 SMTP 授权码" autocomplete="off"/>
+                            </div>
+                            <div class="field">
+                                <label for="mailName">发件名（英文）</label>
+                                <input id="mailName" value="chibarin" placeholder="使用预设发件名"/>
+                            </div>
+                            <p class="small muted option-note">授权码在界面中遮蔽，保存后以明文存于本地配置文件。</p>
+                            <div class="row">
+                                <button type="button" onclick="mailSave()">保存配置</button>
+                                <button type="button" class="danger" onclick="mailClearCfg()">清除配置</button>
+                            </div>
+                        </div>
+                    </section>
 
-            <div class="card">
-                <h3>2. 邮件内容</h3>
-                <div class="row">
-                    <label>收件人</label>
-                    <input id="mailTo" placeholder="xxx@qq.com"/>
-                </div>
-                <div class="row">
-                    <label>主题</label>
-                    <input id="mailSubject"/>
-                </div>
-                <div class="row" style="align-items:flex-start">
-                    <label>正文</label>
-                    <textarea id="mailBody" rows="6" placeholder="邮件正文…"></textarea>
-                </div>
-                <div class="row">
-                    <label>附件</label>
-                    <input id="mailAttach" placeholder="无附件" readonly/>
-                    <button class="small" onclick="mailPickAttach()">添加附件</button>
-                    <button class="small" onclick="mailClearAttach()">清除</button>
+                    <section class="sheet">
+                        <div class="sectionbar"><h3>邮件内容</h3></div>
+                        <div class="inset stack">
+                            <div class="field">
+                                <label for="mailTo">收件人</label>
+                                <input id="mailTo" placeholder="demo@example.com" autocomplete="off"/>
+                                <span class="small muted">支持逗号、中文逗号、分号或空白分隔。</span>
+                            </div>
+                            <div class="field">
+                                <label for="mailSubject">主题</label>
+                                <input id="mailSubject" placeholder="输入邮件主题"/>
+                            </div>
+                            <div class="field">
+                                <label for="mailBody">正文</label>
+                                <textarea id="mailBody" rows="6" placeholder="输入邮件正文…"></textarea>
+                            </div>
+                            <div class="field">
+                                <label for="mailAttach">附件</label>
+                                <div class="row">
+                                    <input class="grow clip" id="mailAttach" placeholder="无附件" readonly title=""/>
+                                    <button type="button" onclick="mailPickAttach()">添加附件</button>
+                                    <button type="button" onclick="mailClearAttach()">清除附件</button>
+                                </div>
+                            </div>
+                            <p class="small muted">可多次添加，支持所有文件类型；单件最多 25 MB，附件存在性、文件名等由发送校验负责，读取失败时显示后端返回的真实错误。正文草稿不自动保存；服务商预设按现行为应用。</p>
+                        </div>
+                    </section>
                 </div>
             </div>
-
-            <div class="actions">
-                <button class="primary" onclick="mailSend()">📧 发送邮件</button>
+            <div class="dock">
+                <div id="mailResult" class="result"></div>
+                <div class="dock-actions">
+                    <button id="btnMailSend" class="primary" type="button" onclick="mailSend()">发送邮件</button>
+                </div>
             </div>
-            <div id="mailResult" class="result hidden"></div>
         </section>
 
         <!-- 外观设置 -->
-        <section id="tab-theme" class="panel">
-            <div class="card">
-                <h3>1. 背景设置</h3>
-                <div class="row">
-                    <label>图片API背景</label>
-                    <input id="themeImgApi" value="https://www.dmoe.cc/random.php" placeholder="图片API地址"/>
-                    <button class="small" onclick="themeApplyImage()">获取图片</button>
-                    <button class="small" onclick="themeClearImage()">清除图片</button>
+        <section id="tab-theme" class="panel" role="tabpanel" aria-labelledby="nav-theme" hidden>
+            <header class="pagehead">
+                <div>
+                    <h2>外观设置</h2>
+                    <p class="muted">调整背景和工作区表面的显示效果，显式保存后下次启动恢复。</p>
                 </div>
-                <div class="row">
-                    <label>纯色背景(无图片时)</label>
-                    <input type="color" id="themeBgColor" value="#1b2632" style="width:60px;height:32px;padding:2px"/>
-                    <button class="small" onclick="themeApplyCustom()">应用</button>
+                <span class="tag">实时预览</span>
+            </header>
+            <div class="workspace">
+                <div class="split theme-layout" role="group" aria-label="外观参数">
+                    <div class="stack">
+                        <section class="sheet">
+                            <div class="sectionbar"><h3>背景</h3></div>
+                            <div class="inset stack">
+                                <div class="field">
+                                    <label for="themeImgApi">图片 API 地址</label>
+                                    <div class="row">
+                                        <input id="themeImgApi" class="grow clip" value="" placeholder="输入图片 API 地址" autocomplete="off"/>
+                                        <button type="button" onclick="themeApplyImage()">获取图片</button>
+                                        <button type="button" onclick="themeClearImage()">清除图片</button>
+                                    </div>
+                                </div>
+                                <div class="row rule">
+                                    <label for="themeBgColor" class="label">纯色背景</label>
+                                    <input id="themeBgColor" type="color" value="#f5f6f2"/>
+                                    <button type="button" onclick="themeApplyCustom()">应用</button>
+                                    <span class="small muted">无图片时显示</span>
+                                </div>
+                                <p class="small muted option-note">获取的图片先下载到本地缓存，保存后才会通过本地背景路由加载实际图片。当前版本无法持久化清图，重启可能恢复已保存图片；theme_image 不保存 API 地址。极端自定义颜色可能影响文字对比度，请自行调整。</p>
+                            </div>
+                        </section>
+                        <section class="sheet">
+                            <div class="sectionbar"><h3>表面效果</h3><span class="small muted">实时预览</span></div>
+                            <div class="inset stack">
+                                <div class="slider">
+                                    <label for="themeBlur">模糊度</label>
+                                    <input id="themeBlur" type="range" min="0" max="20" value="10" oninput="themePreview()"/>
+                                    <output class="mono" id="themeBlurVal" for="themeBlur">10px</output>
+                                </div>
+                                <div class="slider">
+                                    <label for="themeOpacity">卡片透明度</label>
+                                    <input id="themeOpacity" type="range" min="10" max="90" value="75" oninput="themePreview()"/>
+                                    <output class="mono" id="themeOpacityVal" for="themeOpacity">75%</output>
+                                </div>
+                                <p class="small muted">模糊度 0–20 px，卡片透明度 10–90%；沿用旧版数值口径，数值越大表面越不透明。</p>
+                            </div>
+                        </section>
+                    </div>
+                    <section class="sheet">
+                        <div class="sectionbar"><h3>外观预览</h3><span class="small muted">当前参数</span></div>
+                        <div id="themeDemo" class="theme-demo">
+                            <div class="theme-sample">
+                                <strong>工作区表面</strong>
+                                <p class="small">文字、强调色与背景层</p>
+                                <span class="sample-swatch" aria-hidden="true"></span>
+                            </div>
+                            <p class="small theme-demo-note">当前使用纯色背景预览。</p>
+                        </div>
+                        <p class="inset small muted">恢复默认会回到新的亮色默认参数，不自动保存且不改变图片状态；图片可单独清除。保存后重启恢复，图片清除的持久化限制见上方说明。</p>
+                    </section>
                 </div>
             </div>
-
-            <div class="card">
-                <h3>2. 毛玻璃效果(图片背景联动)</h3>
-                <div class="slider-row">
-                    <label>模糊度</label>
-                    <input type="range" id="themeBlur" min="0" max="20" value="10" oninput="themePreview()"/>
-                    <span class="val" id="themeBlurVal">10px</span>
-                </div>
-                <div class="slider-row">
-                    <label>卡片透明度</label>
-                    <input type="range" id="themeOpacity" min="10" max="90" value="75" oninput="themePreview()"/>
-                    <span class="val" id="themeOpacityVal">75%</span>
-                </div>
-                <div class="row">
-                    <span class="muted">透明卡片搭配图片背景观感最佳, 实时预览</span>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>3. 保存</h3>
-                <div class="row">
-                    <button class="primary" onclick="themeSave()">💾 保存外观设置</button>
-                    <button class="small" onclick="themeReset()">恢复默认</button>
-                    <span id="themeState" class="muted"></span>
+            <div class="dock">
+                <div id="themeState" class="result"></div>
+                <div class="dock-actions">
+                    <button id="themeReset" type="button" onclick="themeReset()">恢复默认</button>
+                    <button id="themeSave" class="primary" type="button" onclick="themeSave()">保存外观设置</button>
                 </div>
             </div>
         </section>
 
-        <!-- 关于 -->
-        <section id="tab-about" class="panel">
-            <div class="card">
-                <h3>关于本工具</h3>
-                <p>电商工具 Go 正式版：</p>
-                <ul>
-                    <li>✅ 表格核对 (Excelize 读写)</li>
-                    <li>✅ 发票处理 (行级下拉/导入明细/生成发票文档)</li>
-                    <li>✅ 图片转JPG (批量/目录树/透明白底)</li>
-                    <li>✅ 邮箱发送 (QQ/163/附件)</li>
-                </ul>
-                <p class="muted">BY 大萝北拔萝卜</p>
+        <!-- 关于与更新 -->
+        <section id="tab-about" class="panel" role="tabpanel" aria-labelledby="nav-about" hidden>
+            <header class="pagehead">
+                <div>
+                    <h2>关于与更新</h2>
+                    <p class="muted">查看当前版本、更新说明和 Windows EXE 更新进度。</p>
+                </div>
+            </header>
+            <div class="workspace">
+                <div class="split about-layout" role="group" aria-label="版本与更新设置">
+                    <section class="sheet">
+                        <div class="sectionbar"><h3>电商工具</h3></div>
+                        <div class="inset stack">
+                            <div>
+                                <p class="small muted">当前版本</p>
+                                <p class="version mono" id="verNow">—</p>
+                                <p class="muted">BY 大萝北拔萝卜</p>
+                            </div>
+                            <dl class="definition rule">
+                                <div><dt>表格核对</dt><dd class="small muted">按列匹配、回填与多规格标记</dd></div>
+                                <div><dt>发票处理</dt><dd class="small muted">录入、粘贴、导入和模板生成</dd></div>
+                                <div><dt>图片转 JPG</dt><dd class="small muted">保留目录结构，批量转换与复制</dd></div>
+                                <div><dt>邮箱发送</dt><dd class="small muted">支持多收件人与附件</dd></div>
+                            </dl>
+                        </div>
+                    </section>
+                    <div class="stack">
+                        <section class="sheet">
+                            <div class="sectionbar"><h3>更新说明</h3></div>
+                            <div class="inset stack">
+                                <pre id="upNotes" class="notes muted" tabindex="0">检查更新后在此显示版本说明。</pre>
+                                <div class="progress-block" id="upBarWrap" hidden>
+                                    <div class="row spread small">
+                                        <span id="upStage"></span>
+                                        <span class="mono" id="upAmount"></span>
+                                    </div>
+                                    <progress id="upBar" max="100" value="0" aria-label="更新下载进度"></progress>
+                                </div>
+                                <p class="small muted rule">立即更新会下载并自动替换 EXE，随后重启应用；更新会退出应用，未保存的发票表格与邮件草稿不会恢复。</p>
+                            </div>
+                        </section>
+                        <section class="sheet">
+                            <div class="sectionbar"><h3>下载连接</h3></div>
+                            <div class="inset stack">
+                                <div class="field">
+                                    <label for="upMirror">加速前缀</label>
+                                    <div class="row">
+                                        <input id="upMirror" class="grow clip" placeholder="加速前缀（留空直连 GitHub）" autocomplete="off"/>
+                                        <button type="button" onclick="updateSaveCfg()">保存</button>
+                                    </div>
+                                </div>
+                                <span id="upCfgState" class="small muted" role="status" aria-live="polite"></span>
+                                <p class="small muted">留空后保存即使用直连 GitHub；配置保存在 EXE 同目录，仓库与资产字段保持不变，后端既有备用下载线路不变。</p>
+                            </div>
+                        </section>
+                    </div>
+                </div>
             </div>
-
-            <div class="card">
-                <h3>版本与更新</h3>
-                <div class="row">
-                    <label>当前版本</label>
-                    <b id="verNow">—</b>
-                    <button onclick="updateCheck()">检查更新</button>
-                    <button id="btnUpdate" onclick="updateRun()" disabled>立即更新</button>
+            <div class="dock">
+                <div id="upState" class="result"></div>
+                <div class="dock-actions">
+                    <button id="btnUpdateCheck" type="button" onclick="updateCheck()">检查更新</button>
+                    <button id="btnUpdate" class="primary" type="button" onclick="updateRun()" disabled>立即更新</button>
                 </div>
-                <div class="row">
-                    <label>加速节点</label>
-                    <input id="upMirror" style="flex:1" placeholder="https://gh.chibarin.top/（留空=直连 GitHub）"/>
-                    <button onclick="updateSaveCfg()">保存</button>
-                </div>
-                <div id="upState" class="muted">点「检查更新」看看有没有新版本</div>
-                <div id="upBarWrap" style="display:none; height:8px; background:#2a3646; border-radius:6px; margin:10px 0; overflow:hidden">
-                    <div id="upBar" style="height:100%; width:0%; background:#4cc38a; transition:width .2s"></div>
-                </div>
-                <pre id="upNotes" style="display:none; white-space:pre-wrap; max-height:180px; overflow:auto; font-size:12.5px; opacity:.85"></pre>
             </div>
         </section>
     </main>
+
+    <footer class="footer small">
+        <span>BY 大萝北拔萝卜</span>
+        <span class="mono" id="footerVersion">—</span>
+    </footer>
 </div>
 <script src="./src/main.js" type="module"></script>
 </body>

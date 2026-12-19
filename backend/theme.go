@@ -21,14 +21,14 @@ type ThemeSettings struct {
 	Opacity     int    `json:"opacity"`     // 卡片透明度(10-90%)
 }
 
-// 默认外观(深色)
+// 默认外观(亮色)
 func DefaultTheme() ThemeSettings {
 	return ThemeSettings{
-		Background:  "#1b2632",
-		CardColor:   "#243140",
-		TextColor:   "#e6edf3",
-		AccentColor: "#4cc38a",
-		DarkMode:    true,
+		Background:  "#f5f6f2",
+		CardColor:   "#ffffff",
+		TextColor:   "#182723",
+		AccentColor: "#1a5c50",
+		DarkMode:    false,
 		Blur:        10,
 		Opacity:     75,
 	}
