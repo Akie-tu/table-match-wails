@@ -1,5 +1,5 @@
 {
-  "version": "v1.0.10",
-  "notes": "### 变更\n- **界面全面重设计**：亮色工作台 + 墨青主色，1024×768 桌面布局；六页统一顶部结构与固定底部结果/操作区；默认亮色，已有 `theme_config.json` 保持原配置，恢复默认回到新亮色默认\n- 表格核对、发票处理、图片转 JPG、邮箱发送、外观设置、关于与更新统一结果区、忙碌互斥与键盘焦点；发票表格固定表头/列与独立滚动，长文本截断，粘贴/导入/合并/生成规则保持不变\n### 修复\n- 修复模糊度/透明度为合法 0 时被 `|| 10` 回退成 10 的问题\n- 修复选项编辑后重新读取本地配置覆盖未保存选项、以及发票删除选中前未收集当前行编辑的问题\n- 邮箱清除配置等待保存结果；附件名称安全展示；更新进度使用真实 `got/total` 数据\n### 测试\n- 前端 `npm run build` 通过；生产构建经浏览器 Wails mock 验证六页切换、核对/导入/生成/图片/发送/主题/更新主流程及 1024×768、1280×800 布局；Windows WebView2 与真实 Excel/SMTP/更新链路需人工回归",
-  "url": "https://github.com/Akie-tu/table-match-wails/releases/download/v1.0.10/table-match-wails.exe"
+  "version": "v1.0.11",
+  "notes": "### 修复\n- **内置更新重启失败**：隐藏窗口（无控制台）下 `timeout /t` 会立即报错返回，导致 `updater.bat` 等待旧进程的循环瞬间跑完；旧进程尚未退出时 `move` 失败，只留下 `new_table-match-wails.exe` 且不会自动启动\n  - 等待循环改用 `ping -n 2 127.0.0.1` 延时，替换 `move` 最多重试 20 次，确保旧进程退出/文件解锁后再覆盖并启动\n  - 更新器改为在应用目录内以相对文件名 `updater.bat` 启动，避免含空格路径的 `cmd /c` 引号问题\n  - 回归测试补充断言：`updater.bat` 必须纯 ASCII、不含 `timeout /t`、包含 `ping`/`:moveloop`/`:failed`",
+  "url": "https://github.com/Akie-tu/table-match-wails/releases/download/v1.0.11/table-match-wails.exe"
 }
